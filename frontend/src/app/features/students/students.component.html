@@ -1,0 +1,126 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>{{ t.students.title }}</h1>
+      <p class="page-subtitle">{{ t.students.subtitle }}</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" (click)="openCreate()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>{{ t.students.add }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          class="input"
+          type="search"
+          [placeholder]="t.students.search"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-block">
+        <span class="spinner spinner-dark"></span>
+        <span>{{ t.common.loading }}</span>
+      </div>
+    } @else if (rows().length === 0) {
+      <div class="empty">
+        <div class="empty-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </div>
+        <div class="empty-title">{{ t.students.empty }}</div>
+        <div class="empty-hint">{{ t.students.emptyHint }}</div>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{{ t.students.columns.student }}</th>
+              <th>{{ t.students.columns.universityId }}</th>
+              <th>{{ t.students.columns.department }}</th>
+              <th>{{ t.students.columns.year }}</th>
+              <th>{{ t.students.columns.phone }}</th>
+              <th class="cell-actions">{{ t.students.columns.actions }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of rows(); track student.id) {
+              <tr>
+                <td>
+                  <div class="student-cell">
+                    <div class="student-avatar">{{ initials(student.fullName) }}</div>
+                    <div>
+                      <div class="cell-strong">{{ student.fullName }}</div>
+                      <div class="cell-muted small">{{ student.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="mono">{{ student.universityId }}</td>
+                <td>{{ student.department }}</td>
+                <td class="mono">{{ student.academicYear }}</td>
+                <td class="mono cell-muted">{{ student.phone }}</td>
+                <td class="cell-actions">
+                  <div class="row-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="openEdit(student)">
+                      {{ t.students.edit }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm danger-text"
+                      (click)="remove(student)"
+                      [disabled]="busyId() === student.id"
+                    >
+                      {{ t.students.delete }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span>{{ rangeLabel() }}</span>
+        <div class="pagination-controls">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="goToPage(page() - 1)"
+            [disabled]="page() === 0"
+          >
+            {{ t.common.previous }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="goToPage(page() + 1)"
+            [disabled]="page() + 1 >= totalPages()"
+          >
+            {{ t.common.next }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (formOpen()) {
+  <app-student-form [student]="editing()" (saved)="onSaved()" (closed)="closeForm()" />
+}

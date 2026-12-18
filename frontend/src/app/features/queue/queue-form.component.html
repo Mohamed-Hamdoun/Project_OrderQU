@@ -1,0 +1,102 @@
+<div class="overlay" (click)="close()">
+  <div class="dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" tabindex="-1">
+    <div class="dialog-header">
+      <div>
+        <div class="dialog-title">{{ t.queueForm.title }}</div>
+        <div class="dialog-subtitle">{{ t.queueForm.subtitle }}</div>
+      </div>
+      <button type="button" class="btn btn-icon" (click)="close()" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      @if (error(); as message) {
+        <div class="form-alert" role="alert">{{ message }}</div>
+      }
+
+      @if (selected(); as student) {
+        <div class="selected-card">
+          <div class="selected-avatar">{{ student.fullName.charAt(0) }}</div>
+          <div class="selected-text">
+            <div class="selected-name">{{ student.fullName }}</div>
+            <div class="selected-meta mono">{{ student.universityId }} &middot; {{ student.department }}</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="changeSelection()">
+            Change
+          </button>
+        </div>
+      } @else {
+        <div class="field">
+          <label class="field-label" for="student-search">{{ t.queueForm.searchLabel }}</label>
+          <div class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="student-search"
+              class="input"
+              type="search"
+              [placeholder]="t.queueForm.searchPlaceholder"
+              [value]="query()"
+              (input)="onSearchInput($any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="result-list">
+          @if (searching()) {
+            <div class="result-note">{{ t.common.loading }}</div>
+          } @else if (results().length === 0) {
+            <div class="result-note">
+              <strong>{{ t.queueForm.noResults }}</strong>
+              <span>{{ t.queueForm.noResultsHint }}</span>
+            </div>
+          } @else {
+            @for (option of results(); track option.id) {
+              <button type="button" class="result-item" (click)="select(option)">
+                <span class="result-name">{{ option.fullName }}</span>
+                <span class="result-meta mono">{{ option.universityId }}</span>
+                <span class="result-dept">{{ option.department }}</span>
+              </button>
+            }
+          }
+        </div>
+      }
+
+      <div class="field note-field">
+        <label class="field-label" for="note">{{ t.queueForm.note }}</label>
+        <textarea
+          id="note"
+          class="input"
+          rows="2"
+          [placeholder]="t.queueForm.notePlaceholder"
+          [value]="notes()"
+          (input)="notes.set($any($event.target).value)"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="submitting()">
+        {{ t.queueForm.cancel }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="submit()"
+        [disabled]="selected() === null || submitting()"
+      >
+        @if (submitting()) {
+          <span class="spinner"></span>
+          <span>{{ t.queueForm.submitting }}</span>
+        } @else {
+          <span>{{ t.queueForm.submit }}</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>

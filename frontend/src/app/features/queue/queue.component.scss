@@ -1,0 +1,134 @@
+.serving-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  color: #eaf1ff;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(120, 165, 255, 0.32), transparent 55%),
+    linear-gradient(120deg, #17356e 0%, #1d4ed8 100%);
+  box-shadow: 0 12px 28px rgba(29, 78, 216, 0.2);
+}
+
+.serving-main {
+  min-width: 240px;
+}
+
+.serving-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b9cdff;
+}
+
+.serving-number {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  letter-spacing: -0.03em;
+}
+
+.serving-number-empty {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.serving-student {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.serving-meta {
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #b9cdff;
+}
+
+.serving-side {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.serving-chips {
+  display: flex;
+  gap: 10px;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.chip-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.chip-label {
+  font-size: 11px;
+  color: #b9cdff;
+}
+
+.serving-btn {
+  background: #fff;
+  color: var(--brand-700);
+  font-weight: 700;
+}
+
+.serving-btn:not(:disabled):hover {
+  background: #eef4ff;
+}
+
+.queue-number {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.row-active td {
+  background: #f5f9ff;
+}
+
+.small {
+  font-size: 12.5px;
+}
+
+.danger-text {
+  color: var(--danger);
+}
+
+.danger-text:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+@media (max-width: 640px) {
+  .serving-band {
+    padding: 18px;
+  }
+
+  .serving-number {
+    font-size: 36px;
+  }
+
+  .serving-side {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

@@ -1,0 +1,18 @@
+# Optional demo profile: no MySQL server needed (in-memory H2, MySQL mode).
+#   mvn spring-boot:run -Dspring-boot.run.profiles=local
+# Data lives only while the process runs.
+spring:
+  datasource:
+    url: jdbc:h2:mem:university_queue;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+    show-sql: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console

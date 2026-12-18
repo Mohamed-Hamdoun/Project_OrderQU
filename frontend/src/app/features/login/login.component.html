@@ -1,0 +1,111 @@
+<div class="login-shell">
+  <aside class="brand-panel">
+    <div class="brand-top">
+      <div class="brand-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h11M4 17h7" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">{{ t.app.university }}</div>
+        <div class="brand-sub">{{ t.app.name }} &middot; {{ t.app.subtitle }}</div>
+      </div>
+    </div>
+
+    <div class="brand-copy">
+      <span class="brand-badge">{{ t.login.badge }}</span>
+      <h1>Skip the line.<br />Serve students in order.</h1>
+      <p>
+        One queue for tuition payments: register a student, issue the next number, and call the
+        next person in turn.
+      </p>
+    </div>
+
+    <div class="ticket-preview" aria-hidden="true">
+      <div class="ticket-row">
+        <div class="ticket-label">NOW SERVING</div>
+        <div class="ticket-number mono">014</div>
+      </div>
+      <div class="ticket-meta">
+        <span class="ticket-chip">Waiting 7</span>
+        <span class="ticket-chip">Completed 23</span>
+      </div>
+    </div>
+
+    <ul class="brand-points">
+      <li>{{ t.login.feature1 }}</li>
+      <li>{{ t.login.feature2 }}</li>
+      <li>{{ t.login.feature3 }}</li>
+    </ul>
+  </aside>
+
+  <main class="form-panel">
+    <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
+      <h2>{{ t.login.title }}</h2>
+      <p class="login-sub">{{ t.login.subtitle }}</p>
+
+      @if (error(); as message) {
+        <div class="form-error" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16.5v.01" />
+          </svg>
+          <span>{{ message }}</span>
+        </div>
+      }
+
+      <div class="field">
+        <label class="field-label" for="username">{{ t.login.username }}</label>
+        <input
+          id="username"
+          class="input"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          [placeholder]="t.login.usernamePlaceholder"
+          [class.is-invalid]="form.controls.username.touched && form.controls.username.invalid"
+        />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <span class="field-error">Username is required</span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="password">{{ t.login.password }}</label>
+        <div class="password-wrap">
+          <input
+            id="password"
+            class="input"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            [placeholder]="t.login.passwordPlaceholder"
+            [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="field-error">Password is required</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block login-submit" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner"></span>
+          <span>{{ t.login.submitting }}</span>
+        } @else {
+          <span>{{ t.login.submit }}</span>
+        }
+      </button>
+
+      <p class="login-hint">{{ t.login.hint }}</p>
+    </form>
+  </main>
+</div>

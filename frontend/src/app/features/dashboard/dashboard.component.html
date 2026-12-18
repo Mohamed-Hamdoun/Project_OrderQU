@@ -1,0 +1,121 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>{{ t.dashboard.title }}</h1>
+      <p class="page-subtitle">
+        {{ t.dashboard.subtitle }} &middot; {{ today | date: 'EEEE, d MMMM y' }}
+      </p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading()">
+        {{ t.dashboard.refresh }}
+      </button>
+      <a class="btn btn-primary" routerLink="/queue">{{ t.dashboard.addToQueue }}</a>
+    </div>
+  </div>
+
+  @if (loading() && !stats()) {
+    <div class="loading-block">
+      <span class="spinner spinner-dark"></span>
+      <span>{{ t.common.loading }}</span>
+    </div>
+  } @else {
+    <section class="top-grid">
+      <div class="now-card">
+        <div class="now-head">
+          <span class="now-label">{{ t.dashboard.nowServing }}</span>
+          @if (current(); as ticket) {
+            <app-status-badge [status]="ticket.status" />
+          }
+        </div>
+
+        @if (current(); as ticket) {
+          <div class="now-number mono">{{ pad(ticket.queueNumber) }}</div>
+          <div class="now-student">{{ ticket.studentName }}</div>
+          <div class="now-meta">{{ ticket.universityId }} &middot; {{ ticket.department }}</div>
+        } @else {
+          <div class="now-number now-number-empty mono">---</div>
+          <div class="now-student">{{ t.dashboard.notServing }}</div>
+          <div class="now-meta">Press "{{ t.dashboard.callNext }}" to start the day.</div>
+        }
+
+        <button type="button" class="btn now-btn" (click)="callNext()" [disabled]="calling()">
+          @if (calling()) {
+            <span class="spinner"></span>
+            <span>{{ t.dashboard.calling }}</span>
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h13M13 6l6 6-6 6" />
+            </svg>
+            <span>{{ t.dashboard.callNext }}</span>
+          }
+        </button>
+      </div>
+
+      <div class="stat-grid">
+        @for (card of statCards(); track card.label) {
+          <div class="stat-card card" [class]="'stat-card card tone-' + card.tone">
+            <div class="stat-value mono">{{ card.value }}</div>
+            <div class="stat-label">{{ card.label }}</div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">{{ t.dashboard.activity }}</div>
+            <div class="card-subtitle">{{ today | date: 'd MMMM y' }}</div>
+          </div>
+          <a class="link-muted" routerLink="/queue">{{ t.dashboard.viewQueue }} &rarr;</a>
+        </div>
+        <div class="card-body activity-body">
+          <div class="activity-row">
+            <span class="activity-label">{{ t.dashboard.ticketsToday }}</span>
+            <span class="activity-value mono">{{ stats()?.ticketsToday ?? 0 }}</span>
+          </div>
+          <div class="activity-row">
+            <span class="activity-label">{{ t.dashboard.completedToday }}</span>
+            <span class="activity-value mono">{{ stats()?.completedToday ?? 0 }}</span>
+          </div>
+          <div class="activity-row">
+            <span class="activity-label">{{ t.dashboard.averageService }}</span>
+            <span class="activity-value mono">
+              {{ stats()?.averageServiceMinutes ?? 0 }} {{ t.dashboard.minutesShort }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">{{ t.dashboard.byDepartment }}</div>
+        </div>
+        <div class="card-body">
+          @if ((stats()?.studentsByDepartment ?? []).length === 0) {
+            <p class="muted-note">{{ t.dashboard.noDepartments }}</p>
+          } @else {
+            <div class="dept-list">
+              @for (row of visibleDepartments(); track row.department) {
+                <div class="dept-row">
+                  <div class="dept-head">
+                    <span class="dept-name">{{ row.department }}</span>
+                    <span class="dept-count mono">{{ row.total }}</span>
+                  </div>
+                  <div class="dept-track">
+                    <div class="dept-fill" [style.width.%]="barWidth(row.total)"></div>
+                  </div>
+                </div>
+              }
+            </div>
+            @if (hiddenDepartments() > 0) {
+              <p class="more-note">+{{ hiddenDepartments() }} more departments</p>
+            }
+          }
+        </div>
+      </div>
+    </section>
+  }
+</div>

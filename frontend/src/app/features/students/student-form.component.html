@@ -1,0 +1,127 @@
+<div class="overlay" (click)="close()">
+  <div class="dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" (keydown.escape)="close()" tabindex="-1">
+    <div class="dialog-header">
+      <div>
+        <div class="dialog-title">
+          {{ isEditing ? t.studentForm.editTitle : t.studentForm.addTitle }}
+        </div>
+        <div class="dialog-subtitle">
+          {{ isEditing ? student()?.universityId : t.students.subtitle }}
+        </div>
+      </div>
+      <button type="button" class="btn btn-icon" (click)="close()" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="dialog-body">
+        @if (formError(); as message) {
+          <div class="form-alert" role="alert">{{ message }}</div>
+        }
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="fullName">{{ t.studentForm.fullName }}</label>
+            <input
+              id="fullName"
+              class="input"
+              formControlName="fullName"
+              [placeholder]="t.studentForm.fullNamePlaceholder"
+              [class.is-invalid]="messageFor('fullName') !== null"
+            />
+            @if (messageFor('fullName'); as message) {
+              <span class="field-error">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="universityId">{{ t.studentForm.universityId }}</label>
+            <input
+              id="universityId"
+              class="input mono"
+              formControlName="universityId"
+              [placeholder]="t.studentForm.universityIdPlaceholder"
+              [class.is-invalid]="messageFor('universityId') !== null"
+            />
+            @if (messageFor('universityId'); as message) {
+              <span class="field-error">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="email">{{ t.studentForm.email }}</label>
+            <input
+              id="email"
+              class="input"
+              type="email"
+              formControlName="email"
+              [placeholder]="t.studentForm.emailPlaceholder"
+              [class.is-invalid]="messageFor('email') !== null"
+            />
+            @if (messageFor('email'); as message) {
+              <span class="field-error">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="phone">{{ t.studentForm.phone }}</label>
+            <input
+              id="phone"
+              class="input mono"
+              formControlName="phone"
+              [placeholder]="t.studentForm.phonePlaceholder"
+              [class.is-invalid]="messageFor('phone') !== null"
+            />
+            @if (messageFor('phone'); as message) {
+              <span class="field-error">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="department">{{ t.studentForm.department }}</label>
+            <select
+              id="department"
+              class="select"
+              formControlName="department"
+              [class.is-invalid]="messageFor('department') !== null"
+            >
+              <option value="" disabled>{{ t.studentForm.departmentPlaceholder }}</option>
+              @for (department of departments; track department) {
+                <option [value]="department">{{ department }}</option>
+              }
+            </select>
+            @if (messageFor('department'); as message) {
+              <span class="field-error">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="academicYear">{{ t.studentForm.academicYear }}</label>
+            <select id="academicYear" class="select" formControlName="academicYear">
+              @for (year of years; track year) {
+                <option [value]="year">{{ t.studentForm.yearOption }} {{ year }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="saving()">
+          {{ t.studentForm.cancel }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner"></span>
+            <span>{{ t.studentForm.saving }}</span>
+          } @else {
+            <span>{{ t.studentForm.save }}</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

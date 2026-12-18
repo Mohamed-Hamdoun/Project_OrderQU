@@ -1,0 +1,216 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>{{ t.queue.title }}</h1>
+      <p class="page-subtitle">{{ t.queue.subtitle }}</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" (click)="openForm()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>{{ t.queue.register }}</span>
+      </button>
+    </div>
+  </div>
+
+  <section class="serving-band">
+    <div class="serving-main">
+      <div class="serving-label">{{ t.dashboard.nowServing }}</div>
+      @if (current(); as ticket) {
+        <div class="serving-number mono">{{ pad(ticket.queueNumber) }}</div>
+        <div class="serving-student">
+          {{ ticket.studentName }}
+          <span class="serving-meta">{{ ticket.universityId }} &middot; {{ ticket.department }}</span>
+        </div>
+      } @else {
+        <div class="serving-number serving-number-empty mono">---</div>
+        <div class="serving-student">{{ t.dashboard.notServing }}</div>
+      }
+    </div>
+
+    <div class="serving-side">
+      <div class="serving-chips">
+        <div class="chip">
+          <span class="chip-value mono">{{ stats()?.waiting ?? 0 }}</span>
+          <span class="chip-label">{{ t.dashboard.stats.waiting }}</span>
+        </div>
+        <div class="chip">
+          <span class="chip-value mono">{{ stats()?.completedToday ?? 0 }}</span>
+          <span class="chip-label">{{ t.dashboard.completedToday }}</span>
+        </div>
+      </div>
+      <button type="button" class="btn serving-btn" (click)="callNext()" [disabled]="calling()">
+        @if (calling()) {
+          <span class="spinner"></span>
+          <span>{{ t.dashboard.calling }}</span>
+        } @else {
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h13M13 6l6 6-6 6" />
+          </svg>
+          <span>{{ t.dashboard.callNext }}</span>
+        }
+      </button>
+    </div>
+  </section>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          class="input"
+          type="search"
+          [placeholder]="t.queue.search"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </div>
+
+      <select class="select" [value]="status()" (change)="onStatusChange($any($event.target).value)">
+        <option value="">{{ t.queue.allStatuses }}</option>
+        @for (option of statuses; track option) {
+          <option [value]="option">{{ t.status[option] }}</option>
+        }
+      </select>
+
+      <input
+        class="input"
+        type="date"
+        [value]="date()"
+        (change)="onDateChange($any($event.target).value)"
+        [attr.aria-label]="t.queue.filterDate"
+      />
+
+      @if (date()) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="clearDate()">
+          {{ t.queue.clearDate }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="loading-block">
+        <span class="spinner spinner-dark"></span>
+        <span>{{ t.common.loading }}</span>
+      </div>
+    } @else if (rows().length === 0) {
+      <div class="empty">
+        <div class="empty-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
+          </svg>
+        </div>
+        <div class="empty-title">{{ t.queue.empty }}</div>
+        <div class="empty-hint">{{ t.queue.emptyHint }}</div>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{{ t.queue.columns.number }}</th>
+              <th>{{ t.queue.columns.student }}</th>
+              <th>{{ t.queue.columns.universityId }}</th>
+              <th>{{ t.queue.columns.department }}</th>
+              <th>{{ t.queue.columns.registered }}</th>
+              <th>{{ t.queue.columns.status }}</th>
+              <th class="cell-actions">{{ t.queue.columns.actions }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ticket of rows(); track ticket.id) {
+              <tr [class.row-active]="ticket.status === 'IN_PROGRESS'">
+                <td>
+                  <span class="queue-number mono">{{ pad(ticket.queueNumber) }}</span>
+                </td>
+                <td>
+                  <div class="cell-strong">{{ ticket.studentName }}</div>
+                  <div class="cell-muted small">{{ ticket.phone }}</div>
+                </td>
+                <td class="mono">{{ ticket.universityId }}</td>
+                <td>{{ ticket.department }}</td>
+                <td class="cell-muted small">
+                  {{ ticket.createdAt | date: 'd MMM, HH:mm' }}
+                </td>
+                <td>
+                  <app-status-badge [status]="ticket.status" />
+                </td>
+                <td class="cell-actions">
+                  <div class="row-actions">
+                    @if (ticket.status === 'WAITING') {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        (click)="start(ticket)"
+                        [disabled]="busyId() === ticket.id"
+                      >
+                        {{ t.queue.start }}
+                      </button>
+                    }
+                    @if (ticket.status === 'IN_PROGRESS') {
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        (click)="complete(ticket)"
+                        [disabled]="busyId() === ticket.id"
+                      >
+                        {{ t.queue.complete }}
+                      </button>
+                    }
+                    @if (ticket.status === 'WAITING' || ticket.status === 'IN_PROGRESS') {
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm danger-text"
+                        (click)="cancel(ticket)"
+                        [disabled]="busyId() === ticket.id"
+                      >
+                        {{ t.queue.cancel }}
+                      </button>
+                    }
+                    @if (ticket.status === 'COMPLETED' || ticket.status === 'CANCELLED') {
+                      <span class="cell-muted small">
+                        {{ ticket.closedAt | date: 'HH:mm' }}
+                        @if (ticket.servedBy) {
+                          &middot; {{ ticket.servedBy }}
+                        }
+                      </span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span>{{ rangeLabel() }}</span>
+        <div class="pagination-controls">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="goToPage(page() - 1)"
+            [disabled]="page() === 0"
+          >
+            {{ t.common.previous }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="goToPage(page() + 1)"
+            [disabled]="page() + 1 >= totalPages()"
+          >
+            {{ t.common.next }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (formOpen()) {
+  <app-queue-form (registered)="onRegistered($event)" (closed)="closeForm()" />
+}
